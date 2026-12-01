@@ -8,6 +8,9 @@ build --incompatible_strict_action_env
 # Print test failure output inline rather than only storing it in the log file.
 # Without this, a failing test just prints a path and you have to cat the file.
 test --test_output=errors
+test --jobs=50
+test --remote_cache_compression
+--experimental_remote_cache_chunking
 
 # Silence the "test size too big" warnings — LeetCode tests finish in <1s,
 # so the timeout bucket warnings are noise. Increase per-target only when needed.
