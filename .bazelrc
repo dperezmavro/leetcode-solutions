@@ -10,7 +10,9 @@ build --incompatible_strict_action_env
 test --test_output=errors
 test --jobs=50
 test --remote_cache_compression
---experimental_remote_cache_chunking
+test --experimental_remote_cache_chunking
+test --remote_grpc_log=bazel-remote-grpc.log
+test --execution_log_compact_file=execution_log.binpb.zst
 
 # Silence the "test size too big" warnings — LeetCode tests finish in <1s,
 # so the timeout bucket warnings are noise. Increase per-target only when needed.

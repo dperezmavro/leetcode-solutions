@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 bazel-*
 target/
+
+bazel-remote-grpc.log
+execution_log.binpb.zst
