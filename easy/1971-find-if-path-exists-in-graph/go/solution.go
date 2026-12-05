@@ -7,7 +7,6 @@ import (
 )
 
 type Node struct {
-	visited    bool
 	Value      int
 	Neighbours []int
 }
@@ -67,7 +66,6 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 	}
 
 	wg := sync.WaitGroup{}
-	mu := sync.Mutex{}
 	ctx, cancel := context.WithCancel(context.TODO())
 	wg.Add(2)
 
@@ -75,10 +73,13 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 
 	go func() {
 		queue := list.New()
+		visited := make(map[int]bool)
 		defer wg.Done()
 		defer cancel()
 
 		queue.PushFront(node_1)
+		visited[node_1.Value] = true
+
 		for queue.Len() > 0 {
 			select {
 			case <-ctx.Done():
@@ -86,6 +87,8 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 			default:
 
 				el := queue.Front()
+				queue.Remove(el)
+
 				if el == nil {
 					return
 				}
@@ -101,25 +104,24 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 				}
 
 				// mark node as visited
-				mu.Lock()
-				n.visited = true
-				for _, n_id := range n.Neighbours {
-					if !graph[n_id].visited {
-						queue.PushBack(graph[n_id])
+				for _, nID := range n.Neighbours {
+					if !visited[nID] {
+						queue.PushBack(graph[nID])
 					}
 				}
-				mu.Unlock()
-				queue.Remove(el)
 			}
 		}
 	}()
 
 	go func() {
 		queue := list.New()
+		visited := make(map[int]bool)
 		defer wg.Done()
 		defer cancel()
 
 		queue.PushFront(node_2)
+		visited[node_2.Value] = true
+
 		for queue.Len() > 0 {
 			select {
 			case <-ctx.Done():
@@ -127,6 +129,7 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 			default:
 
 				el := queue.Front()
+				queue.Remove(el)
 				if el == nil {
 					return
 				}
@@ -142,14 +145,11 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 				}
 
 				// mark node as visited
-				mu.Lock()
-				n.visited = true
-				for _, n_id := range n.Neighbours {
-					if !graph[n_id].visited {
-						queue.PushBack(graph[n_id])
+				for _, nID := range n.Neighbours {
+					if !visited[nID] {
+						queue.PushBack(graph[nID])
 					}
 				}
-				mu.Unlock()
 				queue.Remove(el)
 			}
 		}
