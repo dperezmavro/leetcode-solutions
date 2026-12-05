@@ -12,6 +12,7 @@ type Node struct {
 	Neighbours []int
 }
 
+// bi-focal thread-safe version
 func validPath(n int, edges [][]int, source int, destination int) bool {
 
 	// some base cases
