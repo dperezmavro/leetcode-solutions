@@ -9,6 +9,7 @@ use (
 	./easy/0543-diameter-of-a-binary-tree/go
 	./easy/141-linked-list-cycle/go
 	./easy/1791-find-center-of-star-graph/go
+	./easy/1971-find-if-path-exists-in-graph/go
 	./easy/242-Valid-Anagram/go
 	./easy/346-moving-average-from-data-stream/go
 	./easy/703-kth-largest-element-in-a-stream
