@@ -14,7 +14,12 @@ type Node struct {
 
 func validPath(n int, edges [][]int, source int, destination int) bool {
 
+	// some base cases
 	if n == 1 {
+		return true
+	}
+
+	if source == destination {
 		return true
 	}
 
@@ -45,13 +50,6 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 
 		graph[n2].Neighbours = append(graph[n2].Neighbours, n1)
 	}
-
-	wg := sync.WaitGroup{}
-	ctx, cancel := context.WithCancel(context.TODO())
-	wg.Add(2)
-
-	nodes_on_path := sync.Map{}
-
 	// search the graph
 	node_1 := graph[source]
 	node_1_found := false
@@ -60,6 +58,19 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 	node_2 := graph[destination]
 	node_2_found := false
 	node_2_writer_id := 2
+
+	// this is for the case where there
+	// are no edges to these nodes
+	if node_1 == nil || node_2 == nil {
+		return false
+	}
+
+	wg := sync.WaitGroup{}
+	mu := sync.Mutex{}
+	ctx, cancel := context.WithCancel(context.TODO())
+	wg.Add(2)
+
+	nodes_on_path := sync.Map{}
 
 	go func() {
 		queue := list.New()
@@ -74,6 +85,9 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 			default:
 
 				el := queue.Front()
+				if el == nil {
+					return
+				}
 				n := el.Value.(*Node)
 				if n.Value == destination {
 					node_1_found = true
@@ -86,12 +100,14 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 				}
 
 				// mark node as visited
+				mu.Lock()
 				n.visited = true
 				for _, n_id := range n.Neighbours {
 					if !graph[n_id].visited {
 						queue.PushBack(graph[n_id])
 					}
 				}
+				mu.Unlock()
 				queue.Remove(el)
 			}
 		}
@@ -110,6 +126,9 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 			default:
 
 				el := queue.Front()
+				if el == nil {
+					return
+				}
 				n := el.Value.(*Node)
 				if n.Value == source {
 					node_2_found = true
@@ -122,12 +141,14 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 				}
 
 				// mark node as visited
+				mu.Lock()
 				n.visited = true
 				for _, n_id := range n.Neighbours {
 					if !graph[n_id].visited {
 						queue.PushBack(graph[n_id])
 					}
 				}
+				mu.Unlock()
 				queue.Remove(el)
 			}
 		}
