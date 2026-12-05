@@ -5,7 +5,6 @@ go_library(
     srcs = ["solution.go"],
     importpath = "github.com/dperezmavro/leetcode-solutions/easy/0543-diameter-of-a-binary-tree/go",
     visibility = ["//visibility:public"],
-    deps = ["//common/go"],
 )
 
 go_test(
@@ -13,8 +12,4 @@ go_test(
     size = "small",
     srcs = ["solution_test.go"],
     embed = [":go"],
-    deps = [
-        "//common/go",
-        "@com_github_stretchr_testify//assert",
-    ],
 )
