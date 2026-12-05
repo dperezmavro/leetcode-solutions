@@ -1,3 +1,3 @@
 module palindrome-number
 
-go 1.22.1
+go 1.26.4
