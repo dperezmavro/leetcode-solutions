@@ -5,7 +5,6 @@ go_library(
     srcs = ["solution.go"],
     importpath = "github.com/dperezmavro/leetcode-solutions/medium/0547-number-of-provinces/go",
     visibility = ["//visibility:public"],
-    deps = ["//common/go"],
 )
 
 go_test(
@@ -13,7 +12,4 @@ go_test(
     size = "small",
     srcs = ["solution_test.go"],
     embed = [":go"],
-    deps = [
-        "//common/go",
-    ],
 )
