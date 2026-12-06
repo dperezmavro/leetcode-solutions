@@ -53,11 +53,9 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 	// search the graph
 	node_1 := graph[source]
 	node_1_found := false
-	node_1_writer_id := 1
 
 	node_2 := graph[destination]
 	node_2_found := false
-	node_2_writer_id := 2
 
 	// this is for the case where there
 	// are no edges to these nodes
@@ -71,91 +69,82 @@ func validPath(n int, edges [][]int, source int, destination int) bool {
 
 	nodes_on_path := sync.Map{}
 
-	go func() {
-		queue := list.New()
-		visited := make(map[int]bool)
-		defer wg.Done()
-		defer cancel()
+	// start search from centre 1
+	go searchStartingFrom(
+		ctx,
+		node_1,
+		node_2.Value,
+		&wg,
+		cancel,
+		&nodes_on_path,
+		graph,
+		&node_1_found,
+	)
 
-		queue.PushFront(node_1)
-		visited[node_1.Value] = true
-
-		for queue.Len() > 0 {
-			select {
-			case <-ctx.Done():
-				return
-			default:
-
-				el := queue.Front()
-				queue.Remove(el)
-
-				if el == nil {
-					return
-				}
-				n := el.Value.(*Node)
-				if n.Value == destination {
-					node_1_found = true
-					return
-				}
-
-				if writer_id, loaded := nodes_on_path.LoadOrStore(n.Value, node_1_writer_id); loaded && writer_id == node_2_writer_id {
-					node_1_found = true
-					return
-				}
-
-				// mark node as visited
-				for _, nID := range n.Neighbours {
-					if !visited[nID] {
-						queue.PushBack(graph[nID])
-					}
-				}
-			}
-		}
-	}()
-
-	go func() {
-		queue := list.New()
-		visited := make(map[int]bool)
-		defer wg.Done()
-		defer cancel()
-
-		queue.PushFront(node_2)
-		visited[node_2.Value] = true
-
-		for queue.Len() > 0 {
-			select {
-			case <-ctx.Done():
-				return
-			default:
-
-				el := queue.Front()
-				queue.Remove(el)
-				if el == nil {
-					return
-				}
-				n := el.Value.(*Node)
-				if n.Value == source {
-					node_2_found = true
-					return
-				}
-
-				if writer_id, loaded := nodes_on_path.LoadOrStore(n.Value, node_2_writer_id); loaded && writer_id == node_1_writer_id {
-					node_2_found = true
-					return
-				}
-
-				// mark node as visited
-				for _, nID := range n.Neighbours {
-					if !visited[nID] {
-						queue.PushBack(graph[nID])
-					}
-				}
-				queue.Remove(el)
-			}
-		}
-	}()
+	// start search from centre 2
+	go searchStartingFrom(
+		ctx,
+		node_2,
+		node_1.Value,
+		&wg,
+		cancel,
+		&nodes_on_path,
+		graph,
+		&node_2_found,
+	)
 
 	wg.Wait()
 
 	return node_1_found || node_2_found
+}
+
+func searchStartingFrom(
+	ctx context.Context,
+	self *Node,
+	destination_id int,
+	wg *sync.WaitGroup,
+	cancel context.CancelFunc,
+	nodes_on_path *sync.Map,
+	graph map[int]*Node,
+	result *bool,
+) {
+	queue := list.New()
+	visited := make(map[int]bool)
+	defer wg.Done()
+	defer cancel()
+
+	queue.PushFront(self)
+	visited[self.Value] = true
+
+	for queue.Len() > 0 {
+		select {
+		case <-ctx.Done():
+			*result = false
+			return
+		default:
+
+			el := queue.Front()
+			queue.Remove(el)
+			n := el.Value.(*Node)
+			if n.Value == destination_id {
+				*result = true
+				return
+			}
+
+			if writer_id, loaded := nodes_on_path.LoadOrStore(n.Value, self.Value); loaded && writer_id == destination_id {
+				*result = true
+				return
+			}
+
+			// mark node as visited
+			for _, nID := range n.Neighbours {
+				if !visited[nID] {
+					queue.PushBack(graph[nID])
+				}
+			}
+			queue.Remove(el)
+		}
+	}
+
+	*result = false
 }
